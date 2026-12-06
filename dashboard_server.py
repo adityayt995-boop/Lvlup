@@ -112,11 +112,15 @@ bot_state = BotState()
 TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "index.html")
 
 async def handle_index(request: web.Request) -> web.Response:
-    if os.path.exists(TEMPLATE_PATH):
-        with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
+    # Prefer the standard templates directory; fall back to root index.html
+    # for deployments where the repository root is configured differently.
+    root_index = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
+    candidate = TEMPLATE_PATH if os.path.isfile(TEMPLATE_PATH) else root_index
+    if os.path.isfile(candidate):
+        with open(candidate, "r", encoding="utf-8") as f:
             content = f.read()
     else:
-        content = "<h1>templates/index.html not found!</h1>"
+        content = "<h1>Dashboard HTML missing. Ensure templates/index.html is committed.</h1>"
     return web.Response(text=content, content_type="text/html", charset="utf-8")
 
 
